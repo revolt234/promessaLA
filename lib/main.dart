@@ -273,9 +273,32 @@ class _InvitoHomePageState extends State<InvitoHomePage> {
             ),
           ),
 
-          // Contenuto centrale
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
+          // Contenuto centrale con ulivo di sfondo
+          SizedBox(
+            width: double.infinity,
+            child: ClipRect(
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: Transform.scale(
+                        scale: 1.65,
+                        child: Image.asset(
+                          'assets/ulivo.png',
+                          fit: BoxFit.contain,
+                          color: const Color(0xFF9EB3A3),
+                          colorBlendMode: BlendMode.modulate,
+                          opacity: const AlwaysStoppedAnimation(0.85),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 40,
+                    ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 600),
               child: Column(
@@ -471,51 +494,35 @@ class _InvitoHomePageState extends State<InvitoHomePage> {
                         ),
                         const SizedBox(height: 8),
                         const Text(
-                          'Per confermare, contattaci al numero\n389 482 2431',
+                          'Per confermare, contattaci ai numeri:',
                           textAlign: TextAlign.center,
                           style: TextStyle(color: Colors.black87, height: 1.5),
                         ),
                         const SizedBox(height: 20),
-                        Wrap(
-                          spacing: 12,
-                          runSpacing: 12,
-                          alignment: WrapAlignment.center,
-                          children: [
-                            ElevatedButton.icon(
-                              onPressed: () => _apriLink(
-                                'https://wa.me/393894822431?text=Ciao!%20Confermo%20la%20mia%20presenza%20alla%20promessa%20di%20Lorenzo%20e%20Angela',
-                              ),
-                              icon: const Icon(Icons.chat, size: 18),
-                              label: const Text('WhatsApp'),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF25D366),
-                                foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 24,
-                                  vertical: 14,
-                                ),
-                              ),
-                            ),
-                            OutlinedButton.icon(
-                              onPressed: () => _apriLink('tel:+393894822431'),
-                              icon: const Icon(Icons.phone, size: 18),
-                              label: const Text('Chiama ora'),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: InvitoApp.verdeBosco,
-                                side: const BorderSide(
-                                  color: InvitoApp.verdeBosco,
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 24,
-                                  vertical: 14,
-                                ),
-                              ),
-                            ),
-                          ],
+                        _buildRsvpContact(
+                          name: 'Lorenzo',
+                          displayPhone: '389 482 2431',
+                          rawPhone: '3894822431',
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 18),
+                          child: Divider(
+                            color: InvitoApp.oroChampagne.withValues(alpha: 0.3),
+                            height: 1,
+                          ),
+                        ),
+                        _buildRsvpContact(
+                          name: 'Angela',
+                          displayPhone: '338 852 9671',
+                          rawPhone: '3388529671',
                         ),
                       ],
                     ),
                   ),
+                ],
+              ),
+            ),
+          ),
                 ],
               ),
             ),
@@ -553,7 +560,7 @@ class _InvitoHomePageState extends State<InvitoHomePage> {
       width: 72,
       padding: const EdgeInsets.symmetric(vertical: 14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Colors.white.withValues(alpha: 0.78),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: InvitoApp.oroChampagne.withValues(alpha: 0.45),
@@ -590,12 +597,70 @@ class _InvitoHomePageState extends State<InvitoHomePage> {
     );
   }
 
+  Widget _buildRsvpContact({
+    required String name,
+    required String displayPhone,
+    required String rawPhone,
+  }) {
+    return Column(
+      children: [
+        Text(
+          '$name • $displayPhone',
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            color: InvitoApp.verdeBosco,
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          alignment: WrapAlignment.center,
+          children: [
+            ElevatedButton.icon(
+              onPressed: () => _apriLink(
+                'https://wa.me/39$rawPhone?text=Ciao!%20Confermo%20la%20mia%20presenza%20alla%20promessa%20di%20Lorenzo%20e%20Angela',
+              ),
+              icon: const Icon(Icons.chat, size: 18),
+              label: const Text('WhatsApp'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF25D366),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 14,
+                ),
+              ),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => _apriLink('tel:+39$rawPhone'),
+              icon: const Icon(Icons.phone, size: 18),
+              label: const Text('Chiama ora'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: InvitoApp.verdeBosco,
+                side: const BorderSide(
+                  color: InvitoApp.verdeBosco,
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 14,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
   Widget _buildCard({required Widget child}) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Colors.white.withValues(alpha: 0.76),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: InvitoApp.oroChampagne.withValues(alpha: 0.35),
