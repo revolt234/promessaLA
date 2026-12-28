@@ -12,8 +12,8 @@ Package name: `promessa` | Dart SDK: `^3.13.7` | UI language: Italian.
 ## Project Map
 - `lib/main.dart` (614 lines) — entire application (`InvitoApp`, `InvitoHomePage`, `_InvitoHomePageState`).
 - `assets/busta.mp4` — intro envelope video played before fading into the invitation.
-- `assets/ulivo.gif` — animated olive tree GIF (`720×1280`, 30 frames, black background keyed out via `ColorFilter.matrix`) used as the content section background.
-- `assets/ucelli.gif` — animated birds GIF (`720×1280`, 30 frames, note filename typo `ucelli`; black background keyed out & birds rendered black via `ColorFilter.matrix`) placed immediately above `ulivo.gif`.
+- `assets/ulivo.gif` — animated olive tree GIF (`1280×720`, 30 frames, visible tree `X=332..944`, `Y=20..700`, black background keyed out via `ColorFilter.matrix`) used as the content section background.
+- `assets/ucelli.gif` — animated birds GIF (`720×1280`, 30 frames, note filename typo `ucelli`; black background keyed out & birds rendered black via `ColorFilter.matrix`) anchored above `ulivo.gif`.
 - `web/promessa-lorenzo-angela.ics` — downloadable iCalendar file for Apple/iOS.
 - `web/index.html`, `web/manifest.json` — web shell & PWA manifest (currently default `promessa` / `#0175C2` placeholders).
 - `pubspec.yaml` — deps: `google_fonts`, `video_player`, `url_launcher`, `cupertino_icons`, `web` (currently unused in `lib/main.dart`).
@@ -25,7 +25,7 @@ Package name: `promessa` | Dart SDK: `^3.13.7` | UI language: Italian.
   - Display fonts: `alexBrush` (couple names), `cormorantGaramond` (headings, date, countdown digits).
 - **`_InvitoHomePageState`**:
   - **Intro overlay** (`_buildVideoIntro`): fullscreen `VideoPlayer` for `assets/busta.mp4`, `"APRI L'INVITO"` button (`_apriInvito`), `"Salta"` button once playing, 900 ms `AnimatedOpacity` fade-out on completion (`_onVideoProgress`).
-  - **Invitation content** (`_buildInvitationContent`): gradient header, then a full-width content `Stack` (`Column` with `ucelli.gif` black silhouettes in `Expanded(flex: 2)` directly above `ulivo.gif` in `Expanded(flex: 3)`, both keyed via `ColorFilter.matrix` inside `ClipRect`) behind a max-width 600 px column with 1 s `Timer.periodic` countdown (`_updateCountdown`, translucent boxes at 78% white) and translucent `_buildCard` sections (76% white):
+  - **Invitation content** (`_buildInvitationContent`): gradient header, then a full-width content `Stack` (`LayoutBuilder` anchoring `ucelli.gif` black silhouettes directly onto `ulivo.gif`'s crown using `_birdsTreeOverlapPx` and `_ulivoTopPaddingRatio`, with `OverflowBox` + `BoxFit.fitHeight` so the 16:9 tree never letterboxes on mobile) behind a max-width 600 px column with 1 s `Timer.periodic` countdown (`_updateCountdown`, translucent boxes at 78% white) and translucent `_buildCard` sections (76% white):
     1. Location (`Tenuta Porta Ventura, Roccadaspide (SA)`) + Google Maps link.
     2. Time (placeholder `Ore --:--`).
     3. Save the date: Google Calendar URL + `.ics` download.

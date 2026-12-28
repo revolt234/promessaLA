@@ -44,6 +44,12 @@ class InvitoHomePage extends StatefulWidget {
 }
 
 class _InvitoHomePageState extends State<InvitoHomePage> {
+  // Sovrapposizione (in px) tra il bordo inferiore degli uccelli e la chioma dell'ulivo.
+  // Aumenta per sovrapporre di più; imposta 0 per farli solo toccare; negativo per creare spazio.
+  static const double _birdsTreeOverlapPx = 5.0;
+  // Margine superiore vuoto interno di ulivo.gif (20 px su 720 px).
+  static const double _ulivoTopPaddingRatio = 20 / 720;
+
   // Gestione Video Busta
   late VideoPlayerController _videoController;
   bool _videoReady = false;
@@ -282,53 +288,83 @@ class _InvitoHomePageState extends State<InvitoHomePage> {
                 children: [
                   Positioned.fill(
                     child: IgnorePointer(
-                      child: Column(
-                        children: [
-                          Expanded(
-                            flex: 2,
-                            child: ClipRect(
-                              child: Transform.scale(
-                                scale: 1.25,
-                                alignment: Alignment.bottomCenter,
-                                // Rimuove lo sfondo nero della GIF e rende neri gli uccelli chiari.
-                                child: ColorFiltered(
-                                  colorFilter: const ColorFilter.matrix([
-                                    0, 0, 0, 0, 0,
-                                    0, 0, 0, 0, 0,
-                                    0, 0, 0, 0, 0,
-                                    1.794, 3.522, 0.684, 0, -90,
-                                  ]),
-                                  child: Image.asset(
-                                    'assets/ucelli.gif',
-                                    fit: BoxFit.contain,
-                                    alignment: Alignment.bottomCenter,
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final double maxTreeHeight =
+                              constraints.maxHeight * 0.62;
+                          // Evita che l'ulivo (16:9 con chioma centrata) venga troppo ritagliato su smartphone.
+                          final double preferredHeightForWidth =
+                              constraints.maxWidth * 1.35;
+                          final double treeHeight =
+                              preferredHeightForWidth > 0 &&
+                                      preferredHeightForWidth < maxTreeHeight
+                                  ? preferredHeightForWidth
+                                  : maxTreeHeight;
+                          final double treeTop =
+                              constraints.maxHeight - treeHeight;
+                          final double crownTopOffset =
+                              treeHeight * _ulivoTopPaddingRatio;
+                          final double birdsBottom =
+                              treeTop + crownTopOffset + _birdsTreeOverlapPx;
+
+                          return Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              Positioned(
+                                top: treeTop,
+                                height: treeHeight,
+                                left: 0,
+                                right: 0,
+                                child: OverflowBox(
+                                  minWidth: 0,
+                                  maxWidth: double.infinity,
+                                  minHeight: treeHeight,
+                                  maxHeight: treeHeight,
+                                  alignment: Alignment.topCenter,
+                                  // Rende trasparente lo sfondo nero della GIF preservando i colori dell'ulivo.
+                                  child: ColorFiltered(
+                                    colorFilter: const ColorFilter.matrix([
+                                      1, 0, 0, 0, 0,
+                                      0, 1, 0, 0, 0,
+                                      0, 0, 1, 0, 0,
+                                      1.794, 3.522, 0.684, 0, -90,
+                                    ]),
+                                    child: Image.asset(
+                                      'assets/ulivo.gif',
+                                      height: treeHeight,
+                                      fit: BoxFit.fitHeight,
+                                      alignment: Alignment.topCenter,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ),
-                          Expanded(
-                            flex: 3,
-                            child: ClipRect(
-                              child: Transform.scale(
-                                scale: 1.3,
-                                // Rende trasparente lo sfondo nero della GIF preservando i colori dell'ulivo.
-                                child: ColorFiltered(
-                                  colorFilter: const ColorFilter.matrix([
-                                    1, 0, 0, 0, 0,
-                                    0, 1, 0, 0, 0,
-                                    0, 0, 1, 0, 0,
-                                    1.794, 3.522, 0.684, 0, -90,
-                                  ]),
-                                  child: Image.asset(
-                                    'assets/ulivo.gif',
-                                    fit: BoxFit.contain,
+                              Positioned(
+                                top: 0,
+                                bottom: constraints.maxHeight - birdsBottom,
+                                left: 0,
+                                right: 0,
+                                child: Transform.scale(
+                                  scale: 1.25,
+                                  alignment: Alignment.bottomCenter,
+                                  // Rimuove lo sfondo nero della GIF e rende neri gli uccelli chiari.
+                                  child: ColorFiltered(
+                                    colorFilter: const ColorFilter.matrix([
+                                      0, 0, 0, 0, 0,
+                                      0, 0, 0, 0, 0,
+                                      0, 0, 0, 0, 0,
+                                      1.794, 3.522, 0.684, 0, -90,
+                                    ]),
+                                    child: Image.asset(
+                                      'assets/ucelli.gif',
+                                      fit: BoxFit.contain,
+                                      alignment: Alignment.bottomCenter,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ),
-                        ],
+                            ],
+                          );
+                        },
                       ),
                     ),
                   ),
