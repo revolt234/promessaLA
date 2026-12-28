@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -43,12 +44,16 @@ class InvitoHomePage extends StatefulWidget {
   State<InvitoHomePage> createState() => _InvitoHomePageState();
 }
 
-class _InvitoHomePageState extends State<InvitoHomePage> {
+class _InvitoHomePageState extends State<InvitoHomePage>
+    with SingleTickerProviderStateMixin {
   // Gestione Video Busta
   late VideoPlayerController _videoController;
   bool _videoReady = false;
   bool _videoStarted = false;
   bool _showInvitation = false;
+
+  // Animazione ambiente (luce dorata, pulviscolo e foglie d'ulivo)
+  late final AnimationController _ambientController;
 
   // Gestione Countdown
   Timer? _countdownTimer;
@@ -58,6 +63,10 @@ class _InvitoHomePageState extends State<InvitoHomePage> {
   @override
   void initState() {
     super.initState();
+    _ambientController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 18),
+    )..repeat();
     _initVideo();
     _updateCountdown();
     _countdownTimer = Timer.periodic(
@@ -112,6 +121,7 @@ class _InvitoHomePageState extends State<InvitoHomePage> {
 
   @override
   void dispose() {
+    _ambientController.dispose();
     _videoController.removeListener(_onVideoProgress);
     _videoController.dispose();
     _countdownTimer?.cancel();
@@ -296,10 +306,27 @@ class _InvitoHomePageState extends State<InvitoHomePage> {
                                   : maxTreeHeight;
                           final double treeTop =
                               constraints.maxHeight - treeHeight;
+                          final double skyHeight =
+                              (treeTop + treeHeight * 0.22)
+                                  .clamp(0.0, constraints.maxHeight);
 
                           return Stack(
                             fit: StackFit.expand,
                             children: [
+                              if (skyHeight > 0)
+                                Positioned(
+                                  top: 0,
+                                  left: 0,
+                                  right: 0,
+                                  height: skyHeight,
+                                  child: RepaintBoundary(
+                                    child: CustomPaint(
+                                      painter: _CieloUlivoPainter(
+                                        progress: _ambientController,
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               Positioned(
                                 top: treeTop,
                                 height: treeHeight,
@@ -716,4 +743,156 @@ class _InvitoHomePageState extends State<InvitoHomePage> {
       child: child,
     );
   }
+}
+
+class _CieloUlivoPainter extends CustomPainter {
+  _CieloUlivoPainter({required this.progress}) : super(repaint: progress);
+
+  final Animation<double> progress;
+
+  static const _motes = <({double x, double y, double r, double phase, bool gold})>[
+    (x: 0.12, y: 0.18, r: 2.2, phase: 0.2, gold: true),
+    (x: 0.24, y: 0.62, r: 3.1, phase: 1.4, gold: false),
+    (x: 0.31, y: 0.35, r: 1.8, phase: 2.1, gold: true),
+    (x: 0.43, y: 0.78, r: 2.6, phase: 0.7, gold: true),
+    (x: 0.56, y: 0.22, r: 3.4, phase: 3.0, gold: true),
+    (x: 0.68, y: 0.51, r: 2.0, phase: 1.9, gold: false),
+    (x: 0.77, y: 0.29, r: 2.8, phase: 4.1, gold: true),
+    (x: 0.88, y: 0.66, r: 2.3, phase: 2.8, gold: false),
+    (x: 0.19, y: 0.84, r: 1.9, phase: 5.0, gold: true),
+    (x: 0.38, y: 0.14, r: 2.4, phase: 3.6, gold: false),
+    (x: 0.61, y: 0.81, r: 3.0, phase: 0.9, gold: true),
+    (x: 0.83, y: 0.12, r: 2.1, phase: 4.7, gold: true),
+    (x: 0.08, y: 0.48, r: 2.7, phase: 2.4, gold: true),
+    (x: 0.92, y: 0.42, r: 2.5, phase: 1.1, gold: false),
+    (x: 0.49, y: 0.49, r: 1.7, phase: 5.5, gold: true),
+    (x: 0.72, y: 0.74, r: 2.3, phase: 3.9, gold: true),
+  ];
+
+  static const _leaves = <({
+    double x,
+    double y,
+    double length,
+    double sway,
+    double angle,
+    double phase,
+    int freq,
+    bool gold,
+  })>[
+    (x: 0.14, y: 0.12, length: 16, sway: 22, angle: 0.6, phase: 0.3, freq: 1, gold: false),
+    (x: 0.26, y: 0.48, length: 12, sway: 18, angle: -0.5, phase: 1.7, freq: 2, gold: true),
+    (x: 0.42, y: 0.24, length: 14, sway: 16, angle: 0.9, phase: 2.9, freq: 1, gold: false),
+    (x: 0.64, y: 0.60, length: 15, sway: 20, angle: -0.7, phase: 0.8, freq: 1, gold: false),
+    (x: 0.78, y: 0.18, length: 13, sway: 24, angle: 0.4, phase: 4.0, freq: 2, gold: true),
+    (x: 0.87, y: 0.42, length: 17, sway: 18, angle: -0.9, phase: 2.2, freq: 1, gold: false),
+    (x: 0.09, y: 0.68, length: 11, sway: 15, angle: 0.3, phase: 3.5, freq: 2, gold: true),
+    (x: 0.91, y: 0.76, length: 13, sway: 16, angle: -0.4, phase: 5.1, freq: 1, gold: false),
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = progress.value;
+    final twoPi = math.pi * 2;
+    final w = size.width;
+    final h = size.height;
+
+    // 1. Alone solare dorato morbido che scende verso la chioma dell'ulivo.
+    final glowAlpha = 0.15 + 0.04 * math.sin(p * twoPi);
+    final glowCenter = Offset(w * 0.5, 0);
+    final glowRadius = math.max(w * 0.55, h * 0.85);
+    final glowPaint = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          InvitoApp.oroChampagne.withValues(alpha: glowAlpha),
+          InvitoApp.oroChampagne.withValues(alpha: glowAlpha * 0.35),
+          InvitoApp.oroChampagne.withValues(alpha: 0),
+        ],
+        stops: const [0.0, 0.48, 1.0],
+      ).createShader(Rect.fromCircle(center: glowCenter, radius: glowRadius));
+    canvas.drawRect(Offset.zero & size, glowPaint);
+
+    // 2. Raggi di luce diagonali molto tenui dal centro superiore.
+    final rayOrigin = Offset(w * 0.5, -h * 0.1);
+    final raySpread = math.min(w * 0.42, 340.0);
+    final rayDefs = [
+      (offset: -raySpread * 0.75, width: raySpread * 0.38, alpha: 0.055),
+      (offset: raySpread * 0.05, width: raySpread * 0.32, alpha: 0.045),
+      (offset: raySpread * 0.72, width: raySpread * 0.4, alpha: 0.05),
+    ];
+    for (final ray in rayDefs) {
+      final rayPath = Path()
+        ..moveTo(rayOrigin.dx - ray.width * 0.18, rayOrigin.dy)
+        ..lineTo(rayOrigin.dx + ray.width * 0.18, rayOrigin.dy)
+        ..lineTo(rayOrigin.dx + ray.offset + ray.width, h)
+        ..lineTo(rayOrigin.dx + ray.offset - ray.width, h)
+        ..close();
+      final rayPaint = Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            InvitoApp.oroChampagne.withValues(alpha: ray.alpha),
+            InvitoApp.oroChampagne.withValues(alpha: 0),
+          ],
+        ).createShader(Offset.zero & size);
+      canvas.drawPath(rayPath, rayPaint);
+    }
+
+    // 3. Pulviscolo dorato / salvia che sale lentamente.
+    final motePaint = Paint()..style = PaintingStyle.fill;
+    for (final m in _motes) {
+      final t = (m.y - p) % 1.0;
+      final fade = math.sin(t * math.pi).clamp(0.0, 1.0);
+      final twinkle = 0.65 + 0.35 * math.sin(p * twoPi * 2 + m.phase);
+      final baseColor = m.gold ? InvitoApp.oroChampagne : InvitoApp.verdeSalvia;
+      final alpha = (m.gold ? 0.34 : 0.22) * fade * twinkle;
+      if (alpha <= 0.01) continue;
+
+      final x = m.x * w + 12 * math.sin(p * twoPi + m.phase);
+      final y = t * h;
+      motePaint.color = baseColor.withValues(alpha: alpha);
+      canvas.drawCircle(Offset(x, y), m.r, motePaint);
+    }
+
+    // 4. Piccole foglie d'ulivo stilizzate che fluttuano dolcemente.
+    final leafPaint = Paint()..style = PaintingStyle.fill;
+    final veinPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.7;
+    for (final l in _leaves) {
+      final t = (l.y + p) % 1.0;
+      final fade = math.sin(t * math.pi).clamp(0.0, 1.0);
+      final baseColor = l.gold ? InvitoApp.oroChampagne : InvitoApp.verdeSalvia;
+      final alpha = (l.gold ? 0.26 : 0.22) * fade;
+      if (alpha <= 0.01) continue;
+
+      final x = l.x * w + l.sway * math.sin(p * twoPi * l.freq + l.phase);
+      final y = t * h;
+      final angle = l.angle + 0.38 * math.sin(p * twoPi * l.freq + l.phase);
+
+      canvas.save();
+      canvas.translate(x, y);
+      canvas.rotate(angle);
+
+      final half = l.length / 2;
+      final width = l.length * 0.30;
+      final leafPath = Path()
+        ..moveTo(0, -half)
+        ..quadraticBezierTo(width, -half * 0.15, 0, half)
+        ..quadraticBezierTo(-width, -half * 0.15, 0, -half)
+        ..close();
+
+      leafPaint.color = baseColor.withValues(alpha: alpha);
+      canvas.drawPath(leafPath, leafPaint);
+
+      veinPaint.color = Colors.white.withValues(alpha: alpha * 0.65);
+      canvas.drawLine(Offset(0, -half * 0.75), Offset(0, half * 0.75), veinPaint);
+
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CieloUlivoPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
