@@ -44,12 +44,6 @@ class InvitoHomePage extends StatefulWidget {
 }
 
 class _InvitoHomePageState extends State<InvitoHomePage> {
-  // Sovrapposizione (in px) tra il bordo inferiore degli uccelli e la chioma dell'ulivo.
-  // Aumenta per sovrapporre di più; imposta 0 per farli solo toccare; negativo per creare spazio.
-  static const double _birdsTreeOverlapPx = 5.0;
-  // Margine superiore vuoto interno di ulivo.gif (20 px su 720 px).
-  static const double _ulivoTopPaddingRatio = 20 / 720;
-
   // Gestione Video Busta
   late VideoPlayerController _videoController;
   bool _videoReady = false;
@@ -302,10 +296,6 @@ class _InvitoHomePageState extends State<InvitoHomePage> {
                                   : maxTreeHeight;
                           final double treeTop =
                               constraints.maxHeight - treeHeight;
-                          final double crownTopOffset =
-                              treeHeight * _ulivoTopPaddingRatio;
-                          final double birdsBottom =
-                              treeTop + crownTopOffset + _birdsTreeOverlapPx;
 
                           return Stack(
                             fit: StackFit.expand,
@@ -334,30 +324,6 @@ class _InvitoHomePageState extends State<InvitoHomePage> {
                                       height: treeHeight,
                                       fit: BoxFit.fitHeight,
                                       alignment: Alignment.topCenter,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                top: 0,
-                                bottom: constraints.maxHeight - birdsBottom,
-                                left: 0,
-                                right: 0,
-                                child: Transform.scale(
-                                  scale: 1.25,
-                                  alignment: Alignment.bottomCenter,
-                                  // Rimuove lo sfondo nero della GIF e rende neri gli uccelli chiari.
-                                  child: ColorFiltered(
-                                    colorFilter: const ColorFilter.matrix([
-                                      0, 0, 0, 0, 0,
-                                      0, 0, 0, 0, 0,
-                                      0, 0, 0, 0, 0,
-                                      1.794, 3.522, 0.684, 0, -90,
-                                    ]),
-                                    child: Image.asset(
-                                      'assets/ucelli.gif',
-                                      fit: BoxFit.contain,
-                                      alignment: Alignment.bottomCenter,
                                     ),
                                   ),
                                 ),
