@@ -230,164 +230,167 @@ class _InvitoHomePageState extends State<InvitoHomePage>
     final seconds = _remaining.inSeconds.remainder(60);
 
     return SingleChildScrollView(
-      child: Column(
+      child: Stack(
         children: [
-          // Header Verde Bosco con pulviscolo dorato e bordo inferiore curvo
-          ClipPath(
-            clipper: const _HeaderCurvaClipper(curveDrop: 28),
-            child: Container(
-              width: double.infinity,
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [InvitoApp.verdeBosco, InvitoApp.verdeSalvia],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                ),
-              ),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: RepaintBoundary(
-                        child: CustomPaint(
-                          painter: _HeaderAtmosferaPainter(
-                            progress: _ambientController,
-                            curveDrop: 28,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 72, 24, 88),
-                    child: Column(
+          // Sfondo continuo (cielo dorato + foglie + ulivo in basso) così gli
+          // angoli sotto la curva dell'header coincidono esattamente con il resto.
+          Positioned.fill(
+            child: IgnorePointer(
+              child: ClipRect(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    const double footerReserve = 112.0;
+                    final double usableHeight =
+                        (constraints.maxHeight - footerReserve)
+                            .clamp(0.0, double.infinity);
+                    final double maxTreeHeight = usableHeight * 0.50;
+                    // Evita che l'ulivo (16:9 con chioma centrata) venga troppo ritagliato su smartphone.
+                    final double preferredHeightForWidth =
+                        constraints.maxWidth * 1.35;
+                    final double treeHeight =
+                        preferredHeightForWidth > 0 &&
+                                preferredHeightForWidth < maxTreeHeight
+                            ? preferredHeightForWidth
+                            : maxTreeHeight;
+                    final double treeTop = usableHeight - treeHeight;
+                    final double skyHeight =
+                        (treeTop + treeHeight * 0.22).clamp(0.0, usableHeight);
+
+                    return Stack(
+                      fit: StackFit.expand,
                       children: [
-                        Text(
-                          'PROMESSA DI MATRIMONIO',
-                          style: TextStyle(
-                            color: InvitoApp.oroChampagne,
-                            letterSpacing: 3.5,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
+                        if (skyHeight > 0)
+                          Positioned(
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            height: skyHeight,
+                            child: RepaintBoundary(
+                              child: CustomPaint(
+                                painter: _CieloUlivoPainter(
+                                  progress: _ambientController,
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'Lorenzo e Angela',
-                          style: GoogleFonts.alexBrush(
-                            fontSize: 64,
-                            color: Colors.white,
-                            height: 1.1,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 16),
-                        Container(
-                          width: 60,
-                          height: 1.5,
-                          color: InvitoApp.oroChampagne,
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          '2 Giugno 2027',
-                          style: GoogleFonts.cormorantGaramond(
-                            fontSize: 28,
-                            color: Colors.white.withValues(alpha: 0.95),
-                            letterSpacing: 1.5,
+                        Positioned(
+                          top: treeTop,
+                          height: treeHeight,
+                          left: 0,
+                          right: 0,
+                          child: OverflowBox(
+                            minWidth: 0,
+                            maxWidth: double.infinity,
+                            minHeight: treeHeight,
+                            maxHeight: treeHeight,
+                            alignment: Alignment.topCenter,
+                            // Rende trasparente lo sfondo nero della GIF preservando i colori dell'ulivo.
+                            child: ColorFiltered(
+                              colorFilter: const ColorFilter.matrix([
+                                1, 0, 0, 0, 0,
+                                0, 1, 0, 0, 0,
+                                0, 0, 1, 0, 0,
+                                1.794, 3.522, 0.684, 0, -90,
+                              ]),
+                              child: Image.asset(
+                                'assets/ulivo.gif',
+                                height: treeHeight,
+                                fit: BoxFit.fitHeight,
+                                alignment: Alignment.topCenter,
+                              ),
+                            ),
                           ),
                         ),
                       ],
-                    ),
-                  ),
-                ],
+                    );
+                  },
+                ),
               ),
             ),
           ),
 
-          // Contenuto centrale con ulivo di sfondo
-          SizedBox(
-            width: double.infinity,
-            child: ClipRect(
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          final double maxTreeHeight =
-                              constraints.maxHeight * 0.62;
-                          // Evita che l'ulivo (16:9 con chioma centrata) venga troppo ritagliato su smartphone.
-                          final double preferredHeightForWidth =
-                              constraints.maxWidth * 1.35;
-                          final double treeHeight =
-                              preferredHeightForWidth > 0 &&
-                                      preferredHeightForWidth < maxTreeHeight
-                                  ? preferredHeightForWidth
-                                  : maxTreeHeight;
-                          final double treeTop =
-                              constraints.maxHeight - treeHeight;
-                          final double skyHeight =
-                              (treeTop + treeHeight * 0.22)
-                                  .clamp(0.0, constraints.maxHeight);
-
-                          return Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              if (skyHeight > 0)
-                                Positioned(
-                                  top: 0,
-                                  left: 0,
-                                  right: 0,
-                                  height: skyHeight,
-                                  child: RepaintBoundary(
-                                    child: CustomPaint(
-                                      painter: _CieloUlivoPainter(
-                                        progress: _ambientController,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              Positioned(
-                                top: treeTop,
-                                height: treeHeight,
-                                left: 0,
-                                right: 0,
-                                child: OverflowBox(
-                                  minWidth: 0,
-                                  maxWidth: double.infinity,
-                                  minHeight: treeHeight,
-                                  maxHeight: treeHeight,
-                                  alignment: Alignment.topCenter,
-                                  // Rende trasparente lo sfondo nero della GIF preservando i colori dell'ulivo.
-                                  child: ColorFiltered(
-                                    colorFilter: const ColorFilter.matrix([
-                                      1, 0, 0, 0, 0,
-                                      0, 1, 0, 0, 0,
-                                      0, 0, 1, 0, 0,
-                                      1.794, 3.522, 0.684, 0, -90,
-                                    ]),
-                                    child: Image.asset(
-                                      'assets/ulivo.gif',
-                                      height: treeHeight,
-                                      fit: BoxFit.fitHeight,
-                                      alignment: Alignment.topCenter,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
+          // Header curvo, contenuto centrale e footer sopra lo stesso sfondo continuo.
+          Column(
+            children: [
+              // Header Verde Bosco con pulviscolo dorato e bordo inferiore curvo
+              ClipPath(
+                clipper: const _HeaderCurvaClipper(curveDrop: 28),
+                child: Container(
+                  width: double.infinity,
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [InvitoApp.verdeBosco, InvitoApp.verdeSalvia],
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 40,
-                    ),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: RepaintBoundary(
+                            child: CustomPaint(
+                              painter: _HeaderAtmosferaPainter(
+                                progress: _ambientController,
+                                curveDrop: 28,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(24, 72, 24, 88),
+                        child: Column(
+                          children: [
+                            Text(
+                              'PROMESSA DI MATRIMONIO',
+                              style: TextStyle(
+                                color: InvitoApp.oroChampagne,
+                                letterSpacing: 3.5,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              'Lorenzo e Angela',
+                              style: GoogleFonts.alexBrush(
+                                fontSize: 64,
+                                color: Colors.white,
+                                height: 1.1,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 16),
+                            Container(
+                              width: 60,
+                              height: 1.5,
+                              color: InvitoApp.oroChampagne,
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              '2 Giugno 2027',
+                              style: GoogleFonts.cormorantGaramond(
+                                fontSize: 28,
+                                color: Colors.white.withValues(alpha: 0.95),
+                                letterSpacing: 1.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // Contenuto centrale
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 40,
+                ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 600),
               child: Column(
@@ -612,10 +615,6 @@ class _InvitoHomePageState extends State<InvitoHomePage>
               ),
             ),
           ),
-                ],
-              ),
-            ),
-          ),
 
           // Footer
           Container(
@@ -638,6 +637,8 @@ class _InvitoHomePageState extends State<InvitoHomePage>
                 ),
               ],
             ),
+          ),
+            ],
           ),
         ],
       ),
@@ -773,22 +774,26 @@ class _CieloUlivoPainter extends CustomPainter {
   final Animation<double> progress;
 
   static const _motes = <({double x, double y, double r, double phase, bool gold})>[
-    (x: 0.12, y: 0.18, r: 2.2, phase: 0.2, gold: true),
-    (x: 0.24, y: 0.62, r: 3.1, phase: 1.4, gold: false),
-    (x: 0.31, y: 0.35, r: 1.8, phase: 2.1, gold: true),
-    (x: 0.43, y: 0.78, r: 2.6, phase: 0.7, gold: true),
-    (x: 0.56, y: 0.22, r: 3.4, phase: 3.0, gold: true),
-    (x: 0.68, y: 0.51, r: 2.0, phase: 1.9, gold: false),
-    (x: 0.77, y: 0.29, r: 2.8, phase: 4.1, gold: true),
-    (x: 0.88, y: 0.66, r: 2.3, phase: 2.8, gold: false),
-    (x: 0.19, y: 0.84, r: 1.9, phase: 5.0, gold: true),
-    (x: 0.38, y: 0.14, r: 2.4, phase: 3.6, gold: false),
-    (x: 0.61, y: 0.81, r: 3.0, phase: 0.9, gold: true),
-    (x: 0.83, y: 0.12, r: 2.1, phase: 4.7, gold: true),
-    (x: 0.08, y: 0.48, r: 2.7, phase: 2.4, gold: true),
-    (x: 0.92, y: 0.42, r: 2.5, phase: 1.1, gold: false),
-    (x: 0.49, y: 0.49, r: 1.7, phase: 5.5, gold: true),
-    (x: 0.72, y: 0.74, r: 2.3, phase: 3.9, gold: true),
+    (x: 0.10, y: 0.24, r: 2.8, phase: 0.2, gold: true),
+    (x: 0.22, y: 0.58, r: 3.6, phase: 1.4, gold: false),
+    (x: 0.30, y: 0.38, r: 2.4, phase: 2.1, gold: true),
+    (x: 0.43, y: 0.78, r: 3.2, phase: 0.7, gold: true),
+    (x: 0.56, y: 0.28, r: 4.0, phase: 3.0, gold: true),
+    (x: 0.68, y: 0.51, r: 2.6, phase: 1.9, gold: false),
+    (x: 0.77, y: 0.34, r: 3.4, phase: 4.1, gold: true),
+    (x: 0.88, y: 0.66, r: 2.9, phase: 2.8, gold: false),
+    (x: 0.16, y: 0.82, r: 2.5, phase: 5.0, gold: true),
+    (x: 0.36, y: 0.26, r: 3.0, phase: 3.6, gold: false),
+    (x: 0.61, y: 0.81, r: 3.5, phase: 0.9, gold: true),
+    (x: 0.83, y: 0.22, r: 2.7, phase: 4.7, gold: true),
+    (x: 0.06, y: 0.48, r: 3.3, phase: 2.4, gold: true),
+    (x: 0.93, y: 0.42, r: 3.1, phase: 1.1, gold: false),
+    (x: 0.49, y: 0.52, r: 2.3, phase: 5.5, gold: true),
+    (x: 0.72, y: 0.74, r: 2.9, phase: 3.9, gold: true),
+    (x: 0.14, y: 0.42, r: 2.8, phase: 1.6, gold: true),
+    (x: 0.86, y: 0.54, r: 3.2, phase: 4.3, gold: true),
+    (x: 0.28, y: 0.70, r: 2.4, phase: 0.5, gold: false),
+    (x: 0.66, y: 0.39, r: 3.0, phase: 2.7, gold: true),
   ];
 
   static const _leaves = <({
@@ -801,14 +806,18 @@ class _CieloUlivoPainter extends CustomPainter {
     int freq,
     bool gold,
   })>[
-    (x: 0.14, y: 0.12, length: 16, sway: 22, angle: 0.6, phase: 0.3, freq: 1, gold: false),
-    (x: 0.26, y: 0.48, length: 12, sway: 18, angle: -0.5, phase: 1.7, freq: 2, gold: true),
-    (x: 0.42, y: 0.24, length: 14, sway: 16, angle: 0.9, phase: 2.9, freq: 1, gold: false),
-    (x: 0.64, y: 0.60, length: 15, sway: 20, angle: -0.7, phase: 0.8, freq: 1, gold: false),
-    (x: 0.78, y: 0.18, length: 13, sway: 24, angle: 0.4, phase: 4.0, freq: 2, gold: true),
-    (x: 0.87, y: 0.42, length: 17, sway: 18, angle: -0.9, phase: 2.2, freq: 1, gold: false),
-    (x: 0.09, y: 0.68, length: 11, sway: 15, angle: 0.3, phase: 3.5, freq: 2, gold: true),
-    (x: 0.91, y: 0.76, length: 13, sway: 16, angle: -0.4, phase: 5.1, freq: 1, gold: false),
+    (x: 0.10, y: 0.28, length: 20, sway: 22, angle: 0.6, phase: 0.3, freq: 1, gold: false),
+    (x: 0.24, y: 0.52, length: 16, sway: 18, angle: -0.5, phase: 1.7, freq: 2, gold: true),
+    (x: 0.42, y: 0.36, length: 18, sway: 16, angle: 0.9, phase: 2.9, freq: 1, gold: false),
+    (x: 0.64, y: 0.60, length: 19, sway: 20, angle: -0.7, phase: 0.8, freq: 1, gold: false),
+    (x: 0.78, y: 0.30, length: 17, sway: 24, angle: 0.4, phase: 4.0, freq: 2, gold: true),
+    (x: 0.89, y: 0.46, length: 21, sway: 18, angle: -0.9, phase: 2.2, freq: 1, gold: false),
+    (x: 0.08, y: 0.68, length: 15, sway: 15, angle: 0.3, phase: 3.5, freq: 2, gold: true),
+    (x: 0.92, y: 0.76, length: 17, sway: 16, angle: -0.4, phase: 5.1, freq: 1, gold: false),
+    (x: 0.18, y: 0.38, length: 18, sway: 20, angle: -0.3, phase: 1.2, freq: 1, gold: true),
+    (x: 0.84, y: 0.64, length: 16, sway: 17, angle: 0.7, phase: 2.6, freq: 2, gold: false),
+    (x: 0.05, y: 0.55, length: 19, sway: 14, angle: 0.5, phase: 4.8, freq: 1, gold: false),
+    (x: 0.94, y: 0.34, length: 18, sway: 19, angle: -0.6, phase: 0.4, freq: 1, gold: true),
   ];
 
   @override
@@ -818,28 +827,28 @@ class _CieloUlivoPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    // 1. Alone solare dorato morbido che scende verso la chioma dell'ulivo.
-    final glowAlpha = 0.15 + 0.04 * math.sin(p * twoPi);
-    final glowCenter = Offset(w * 0.5, 0);
-    final glowRadius = math.max(w * 0.55, h * 0.85);
+    // 1. Alone solare dorato continuo fin dietro gli angoli dell'header.
+    final glowAlpha = 0.20 + 0.05 * math.sin(p * twoPi);
+    final glowCenter = Offset(w * 0.5, h * 0.26);
+    final glowRadius = math.max(w * 0.65, h * 0.72);
     final glowPaint = Paint()
       ..shader = RadialGradient(
         colors: [
           InvitoApp.oroChampagne.withValues(alpha: glowAlpha),
-          InvitoApp.oroChampagne.withValues(alpha: glowAlpha * 0.35),
+          InvitoApp.oroChampagne.withValues(alpha: glowAlpha * 0.42),
           InvitoApp.oroChampagne.withValues(alpha: 0),
         ],
-        stops: const [0.0, 0.48, 1.0],
+        stops: const [0.0, 0.52, 1.0],
       ).createShader(Rect.fromCircle(center: glowCenter, radius: glowRadius));
     canvas.drawRect(Offset.zero & size, glowPaint);
 
-    // 2. Raggi di luce diagonali molto tenui dal centro superiore.
-    final rayOrigin = Offset(w * 0.5, -h * 0.1);
-    final raySpread = math.min(w * 0.42, 340.0);
+    // 2. Raggi di luce diagonali che scendono in continuità da dietro la curva dell'header.
+    final rayOrigin = Offset(w * 0.5, h * 0.08);
+    final raySpread = math.min(w * 0.46, 360.0);
     final rayDefs = [
-      (offset: -raySpread * 0.75, width: raySpread * 0.38, alpha: 0.055),
-      (offset: raySpread * 0.05, width: raySpread * 0.32, alpha: 0.045),
-      (offset: raySpread * 0.72, width: raySpread * 0.4, alpha: 0.05),
+      (offset: -raySpread * 0.75, width: raySpread * 0.40, alpha: 0.095),
+      (offset: raySpread * 0.05, width: raySpread * 0.34, alpha: 0.08),
+      (offset: raySpread * 0.72, width: raySpread * 0.42, alpha: 0.09),
     ];
     for (final ray in rayDefs) {
       final rayPath = Path()
@@ -854,8 +863,10 @@ class _CieloUlivoPainter extends CustomPainter {
           end: Alignment.bottomCenter,
           colors: [
             InvitoApp.oroChampagne.withValues(alpha: ray.alpha),
+            InvitoApp.oroChampagne.withValues(alpha: ray.alpha * 0.45),
             InvitoApp.oroChampagne.withValues(alpha: 0),
           ],
+          stops: const [0.0, 0.55, 1.0],
         ).createShader(Offset.zero & size);
       canvas.drawPath(rayPath, rayPaint);
     }
@@ -865,9 +876,9 @@ class _CieloUlivoPainter extends CustomPainter {
     for (final m in _motes) {
       final t = (m.y - p) % 1.0;
       final fade = math.sin(t * math.pi).clamp(0.0, 1.0);
-      final twinkle = 0.65 + 0.35 * math.sin(p * twoPi * 2 + m.phase);
+      final twinkle = 0.60 + 0.40 * math.sin(p * twoPi * 2 + m.phase);
       final baseColor = m.gold ? InvitoApp.oroChampagne : InvitoApp.verdeSalvia;
-      final alpha = (m.gold ? 0.34 : 0.22) * fade * twinkle;
+      final alpha = (m.gold ? 0.46 : 0.32) * fade * twinkle;
       if (alpha <= 0.01) continue;
 
       final x = m.x * w + 12 * math.sin(p * twoPi + m.phase);
@@ -880,12 +891,12 @@ class _CieloUlivoPainter extends CustomPainter {
     final leafPaint = Paint()..style = PaintingStyle.fill;
     final veinPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.7;
+      ..strokeWidth = 0.8;
     for (final l in _leaves) {
       final t = (l.y + p) % 1.0;
       final fade = math.sin(t * math.pi).clamp(0.0, 1.0);
       final baseColor = l.gold ? InvitoApp.oroChampagne : InvitoApp.verdeSalvia;
-      final alpha = (l.gold ? 0.26 : 0.22) * fade;
+      final alpha = (l.gold ? 0.40 : 0.36) * fade;
       if (alpha <= 0.01) continue;
 
       final x = l.x * w + l.sway * math.sin(p * twoPi * l.freq + l.phase);
@@ -954,22 +965,34 @@ class _HeaderAtmosferaPainter extends CustomPainter {
   final double curveDrop;
 
   static const _motes = <({double x, double y, double r, double phase, bool warm})>[
-    (x: 0.08, y: 0.25, r: 1.6, phase: 0.4, warm: true),
-    (x: 0.16, y: 0.72, r: 2.1, phase: 1.8, warm: false),
-    (x: 0.23, y: 0.40, r: 1.4, phase: 3.1, warm: true),
-    (x: 0.31, y: 0.80, r: 1.9, phase: 0.9, warm: true),
-    (x: 0.39, y: 0.22, r: 1.5, phase: 4.2, warm: false),
-    (x: 0.47, y: 0.65, r: 2.0, phase: 2.5, warm: true),
-    (x: 0.54, y: 0.34, r: 1.3, phase: 5.0, warm: true),
-    (x: 0.62, y: 0.76, r: 2.2, phase: 1.3, warm: false),
-    (x: 0.70, y: 0.28, r: 1.7, phase: 3.7, warm: true),
-    (x: 0.78, y: 0.60, r: 1.5, phase: 0.2, warm: true),
-    (x: 0.85, y: 0.38, r: 2.0, phase: 2.9, warm: false),
-    (x: 0.93, y: 0.70, r: 1.6, phase: 4.6, warm: true),
-    (x: 0.12, y: 0.52, r: 1.2, phase: 2.1, warm: true),
-    (x: 0.67, y: 0.50, r: 1.3, phase: 5.4, warm: true),
-    (x: 0.43, y: 0.86, r: 1.4, phase: 1.1, warm: false),
-    (x: 0.81, y: 0.16, r: 1.6, phase: 3.3, warm: true),
+    (x: 0.06, y: 0.22, r: 2.3, phase: 0.4, warm: true),
+    (x: 0.14, y: 0.68, r: 2.8, phase: 1.8, warm: false),
+    (x: 0.22, y: 0.38, r: 2.0, phase: 3.1, warm: true),
+    (x: 0.29, y: 0.78, r: 2.6, phase: 0.9, warm: true),
+    (x: 0.37, y: 0.20, r: 2.2, phase: 4.2, warm: false),
+    (x: 0.45, y: 0.62, r: 2.7, phase: 2.5, warm: true),
+    (x: 0.53, y: 0.32, r: 1.9, phase: 5.0, warm: true),
+    (x: 0.61, y: 0.74, r: 3.0, phase: 1.3, warm: false),
+    (x: 0.69, y: 0.26, r: 2.4, phase: 3.7, warm: true),
+    (x: 0.77, y: 0.58, r: 2.2, phase: 0.2, warm: true),
+    (x: 0.85, y: 0.36, r: 2.8, phase: 2.9, warm: false),
+    (x: 0.93, y: 0.68, r: 2.3, phase: 4.6, warm: true),
+    (x: 0.11, y: 0.48, r: 1.8, phase: 2.1, warm: true),
+    (x: 0.66, y: 0.48, r: 2.0, phase: 5.4, warm: true),
+    (x: 0.42, y: 0.84, r: 2.1, phase: 1.1, warm: false),
+    (x: 0.81, y: 0.16, r: 2.3, phase: 3.3, warm: true),
+    (x: 0.19, y: 0.14, r: 2.5, phase: 0.7, warm: true),
+    (x: 0.33, y: 0.54, r: 1.8, phase: 4.1, warm: true),
+    (x: 0.48, y: 0.18, r: 2.4, phase: 2.3, warm: false),
+    (x: 0.58, y: 0.46, r: 2.9, phase: 3.5, warm: true),
+    (x: 0.74, y: 0.82, r: 2.1, phase: 1.6, warm: true),
+    (x: 0.89, y: 0.24, r: 2.5, phase: 5.1, warm: true),
+    (x: 0.08, y: 0.76, r: 2.2, phase: 2.8, warm: false),
+    (x: 0.26, y: 0.88, r: 2.0, phase: 0.5, warm: true),
+    (x: 0.51, y: 0.72, r: 2.6, phase: 4.4, warm: true),
+    (x: 0.64, y: 0.14, r: 1.9, phase: 1.9, warm: false),
+    (x: 0.79, y: 0.44, r: 2.7, phase: 3.8, warm: true),
+    (x: 0.94, y: 0.52, r: 2.2, phase: 0.8, warm: true),
   ];
 
   @override
@@ -979,57 +1002,63 @@ class _HeaderAtmosferaPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    // 1. Leggero bagliore caldo dietro ai nomi.
+    // 1. Bagliore caldo più evidente dietro ai nomi.
     final center = Offset(w * 0.5, h * 0.44);
-    final glowRadius = math.max(w * 0.36, h * 0.85);
+    final glowRadius = math.max(w * 0.42, h * 0.90);
     final glowPaint = Paint()
       ..shader = RadialGradient(
         colors: [
-          InvitoApp.oroChampagne.withValues(alpha: 0.14),
-          InvitoApp.oroChampagne.withValues(alpha: 0.04),
+          InvitoApp.oroChampagne.withValues(alpha: 0.24),
+          InvitoApp.oroChampagne.withValues(alpha: 0.08),
           InvitoApp.oroChampagne.withValues(alpha: 0),
         ],
-        stops: const [0.0, 0.5, 1.0],
+        stops: const [0.0, 0.52, 1.0],
       ).createShader(Rect.fromCircle(center: center, radius: glowRadius));
     canvas.drawRect(Offset.zero & size, glowPaint);
 
-    // 2. Micro-pulviscolo dorato lento e luminoso.
+    // 2. Micro-pulviscolo dorato e avorio con leggero alone luminoso.
+    final haloPaint = Paint()..style = PaintingStyle.fill;
     final motePaint = Paint()..style = PaintingStyle.fill;
     for (final m in _motes) {
       final t = (m.y - p) % 1.0;
       final fade = math.sin(t * math.pi).clamp(0.0, 1.0);
-      final twinkle = 0.55 + 0.45 * math.sin(p * twoPi * 2 + m.phase);
+      final twinkle = 0.50 + 0.50 * math.sin(p * twoPi * 2 + m.phase);
       final baseColor = m.warm ? InvitoApp.oroChampagne : Colors.white;
-      final alpha = (m.warm ? 0.48 : 0.30) * fade * twinkle;
+      final alpha = (m.warm ? 0.82 : 0.58) * fade * twinkle;
       if (alpha <= 0.01) continue;
 
-      final x = m.x * w + 8 * math.sin(p * twoPi + m.phase);
-      final y = t * (h - curveDrop * 0.5);
+      final x = m.x * w + 10 * math.sin(p * twoPi + m.phase);
+      final y = t * (h - curveDrop * 0.45);
+      final pos = Offset(x, y);
+
+      haloPaint.color = baseColor.withValues(alpha: alpha * 0.28);
+      canvas.drawCircle(pos, m.r * 2.2, haloPaint);
+
       motePaint.color = baseColor.withValues(alpha: alpha);
-      canvas.drawCircle(Offset(x, y), m.r, motePaint);
+      canvas.drawCircle(pos, m.r, motePaint);
     }
 
-    // 3. Doppia riga oro champagne lungo il bordo inferiore curvo.
+    // 3. Doppia riga oro champagne più decisa lungo il bordo inferiore curvo.
     final outerArc = Path()
-      ..moveTo(0, h - curveDrop - 1.5)
-      ..quadraticBezierTo(w / 2, h + curveDrop - 1.5, w, h - curveDrop - 1.5);
+      ..moveTo(0, h - curveDrop - 2.0)
+      ..quadraticBezierTo(w / 2, h + curveDrop - 2.0, w, h - curveDrop - 2.0);
     canvas.drawPath(
       outerArc,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6
-        ..color = InvitoApp.oroChampagne.withValues(alpha: 0.65),
+        ..strokeWidth = 2.6
+        ..color = InvitoApp.oroChampagne.withValues(alpha: 0.92),
     );
 
     final innerArc = Path()
-      ..moveTo(0, h - curveDrop - 7.5)
-      ..quadraticBezierTo(w / 2, h + curveDrop - 7.5, w, h - curveDrop - 7.5);
+      ..moveTo(0, h - curveDrop - 9.5)
+      ..quadraticBezierTo(w / 2, h + curveDrop - 9.5, w, h - curveDrop - 9.5);
     canvas.drawPath(
       innerArc,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.8
-        ..color = InvitoApp.oroChampagne.withValues(alpha: 0.28),
+        ..strokeWidth = 1.2
+        ..color = InvitoApp.oroChampagne.withValues(alpha: 0.55),
     );
   }
 
