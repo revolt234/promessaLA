@@ -232,54 +232,76 @@ class _InvitoHomePageState extends State<InvitoHomePage>
     return SingleChildScrollView(
       child: Column(
         children: [
-          // Header Verde Bosco
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 72),
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [InvitoApp.verdeBosco, InvitoApp.verdeSalvia],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
+          // Header Verde Bosco con pulviscolo dorato e bordo inferiore curvo
+          ClipPath(
+            clipper: const _HeaderCurvaClipper(curveDrop: 28),
+            child: Container(
+              width: double.infinity,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [InvitoApp.verdeBosco, InvitoApp.verdeSalvia],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
               ),
-            ),
-            child: Column(
-              children: [
-                Text(
-                  'PROMESSA DI MATRIMONIO',
-                  style: TextStyle(
-                    color: InvitoApp.oroChampagne,
-                    letterSpacing: 3.5,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: RepaintBoundary(
+                        child: CustomPaint(
+                          painter: _HeaderAtmosferaPainter(
+                            progress: _ambientController,
+                            curveDrop: 28,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Lorenzo e Angela',
-                  style: GoogleFonts.alexBrush(
-                    fontSize: 64,
-                    color: Colors.white,
-                    height: 1.1,
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 72, 24, 88),
+                    child: Column(
+                      children: [
+                        Text(
+                          'PROMESSA DI MATRIMONIO',
+                          style: TextStyle(
+                            color: InvitoApp.oroChampagne,
+                            letterSpacing: 3.5,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Lorenzo e Angela',
+                          style: GoogleFonts.alexBrush(
+                            fontSize: 64,
+                            color: Colors.white,
+                            height: 1.1,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 16),
+                        Container(
+                          width: 60,
+                          height: 1.5,
+                          color: InvitoApp.oroChampagne,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          '2 Giugno 2027',
+                          style: GoogleFonts.cormorantGaramond(
+                            fontSize: 28,
+                            color: Colors.white.withValues(alpha: 0.95),
+                            letterSpacing: 1.5,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  width: 60,
-                  height: 1.5,
-                  color: InvitoApp.oroChampagne,
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  '2 Giugno 2027',
-                  style: GoogleFonts.cormorantGaramond(
-                    fontSize: 28,
-                    color: Colors.white.withValues(alpha: 0.95),
-                    letterSpacing: 1.5,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
 
@@ -895,4 +917,123 @@ class _CieloUlivoPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _CieloUlivoPainter oldDelegate) =>
       oldDelegate.progress != progress;
+}
+
+class _HeaderCurvaClipper extends CustomClipper<Path> {
+  const _HeaderCurvaClipper({required this.curveDrop});
+
+  final double curveDrop;
+
+  @override
+  Path getClip(Size size) {
+    return Path()
+      ..moveTo(0, 0)
+      ..lineTo(0, size.height - curveDrop)
+      ..quadraticBezierTo(
+        size.width / 2,
+        size.height + curveDrop,
+        size.width,
+        size.height - curveDrop,
+      )
+      ..lineTo(size.width, 0)
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(covariant _HeaderCurvaClipper oldClipper) =>
+      oldClipper.curveDrop != curveDrop;
+}
+
+class _HeaderAtmosferaPainter extends CustomPainter {
+  _HeaderAtmosferaPainter({
+    required this.progress,
+    required this.curveDrop,
+  }) : super(repaint: progress);
+
+  final Animation<double> progress;
+  final double curveDrop;
+
+  static const _motes = <({double x, double y, double r, double phase, bool warm})>[
+    (x: 0.08, y: 0.25, r: 1.6, phase: 0.4, warm: true),
+    (x: 0.16, y: 0.72, r: 2.1, phase: 1.8, warm: false),
+    (x: 0.23, y: 0.40, r: 1.4, phase: 3.1, warm: true),
+    (x: 0.31, y: 0.80, r: 1.9, phase: 0.9, warm: true),
+    (x: 0.39, y: 0.22, r: 1.5, phase: 4.2, warm: false),
+    (x: 0.47, y: 0.65, r: 2.0, phase: 2.5, warm: true),
+    (x: 0.54, y: 0.34, r: 1.3, phase: 5.0, warm: true),
+    (x: 0.62, y: 0.76, r: 2.2, phase: 1.3, warm: false),
+    (x: 0.70, y: 0.28, r: 1.7, phase: 3.7, warm: true),
+    (x: 0.78, y: 0.60, r: 1.5, phase: 0.2, warm: true),
+    (x: 0.85, y: 0.38, r: 2.0, phase: 2.9, warm: false),
+    (x: 0.93, y: 0.70, r: 1.6, phase: 4.6, warm: true),
+    (x: 0.12, y: 0.52, r: 1.2, phase: 2.1, warm: true),
+    (x: 0.67, y: 0.50, r: 1.3, phase: 5.4, warm: true),
+    (x: 0.43, y: 0.86, r: 1.4, phase: 1.1, warm: false),
+    (x: 0.81, y: 0.16, r: 1.6, phase: 3.3, warm: true),
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = progress.value;
+    final twoPi = math.pi * 2;
+    final w = size.width;
+    final h = size.height;
+
+    // 1. Leggero bagliore caldo dietro ai nomi.
+    final center = Offset(w * 0.5, h * 0.44);
+    final glowRadius = math.max(w * 0.36, h * 0.85);
+    final glowPaint = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          InvitoApp.oroChampagne.withValues(alpha: 0.14),
+          InvitoApp.oroChampagne.withValues(alpha: 0.04),
+          InvitoApp.oroChampagne.withValues(alpha: 0),
+        ],
+        stops: const [0.0, 0.5, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: glowRadius));
+    canvas.drawRect(Offset.zero & size, glowPaint);
+
+    // 2. Micro-pulviscolo dorato lento e luminoso.
+    final motePaint = Paint()..style = PaintingStyle.fill;
+    for (final m in _motes) {
+      final t = (m.y - p) % 1.0;
+      final fade = math.sin(t * math.pi).clamp(0.0, 1.0);
+      final twinkle = 0.55 + 0.45 * math.sin(p * twoPi * 2 + m.phase);
+      final baseColor = m.warm ? InvitoApp.oroChampagne : Colors.white;
+      final alpha = (m.warm ? 0.48 : 0.30) * fade * twinkle;
+      if (alpha <= 0.01) continue;
+
+      final x = m.x * w + 8 * math.sin(p * twoPi + m.phase);
+      final y = t * (h - curveDrop * 0.5);
+      motePaint.color = baseColor.withValues(alpha: alpha);
+      canvas.drawCircle(Offset(x, y), m.r, motePaint);
+    }
+
+    // 3. Doppia riga oro champagne lungo il bordo inferiore curvo.
+    final outerArc = Path()
+      ..moveTo(0, h - curveDrop - 1.5)
+      ..quadraticBezierTo(w / 2, h + curveDrop - 1.5, w, h - curveDrop - 1.5);
+    canvas.drawPath(
+      outerArc,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..color = InvitoApp.oroChampagne.withValues(alpha: 0.65),
+    );
+
+    final innerArc = Path()
+      ..moveTo(0, h - curveDrop - 7.5)
+      ..quadraticBezierTo(w / 2, h + curveDrop - 7.5, w, h - curveDrop - 7.5);
+    canvas.drawPath(
+      innerArc,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8
+        ..color = InvitoApp.oroChampagne.withValues(alpha: 0.28),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _HeaderAtmosferaPainter oldDelegate) =>
+      oldDelegate.progress != progress || oldDelegate.curveDrop != curveDrop;
 }
