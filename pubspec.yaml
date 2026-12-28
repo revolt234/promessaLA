@@ -25,4 +25,5 @@ flutter:
   uses-material-design: true
   assets:
     - assets/busta.mp4
-    - assets/ulivo.png
+    - assets/ulivo.gif
+    - assets/ucelli.gif

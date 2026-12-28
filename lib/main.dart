@@ -282,15 +282,53 @@ class _InvitoHomePageState extends State<InvitoHomePage> {
                 children: [
                   Positioned.fill(
                     child: IgnorePointer(
-                      child: Transform.scale(
-                        scale: 1.65,
-                        child: Image.asset(
-                          'assets/ulivo.png',
-                          fit: BoxFit.contain,
-                          color: const Color(0xFF9EB3A3),
-                          colorBlendMode: BlendMode.modulate,
-                          opacity: const AlwaysStoppedAnimation(0.85),
-                        ),
+                      child: Column(
+                        children: [
+                          Expanded(
+                            flex: 2,
+                            child: ClipRect(
+                              child: Transform.scale(
+                                scale: 1.25,
+                                alignment: Alignment.bottomCenter,
+                                // Rimuove lo sfondo nero della GIF e rende neri gli uccelli chiari.
+                                child: ColorFiltered(
+                                  colorFilter: const ColorFilter.matrix([
+                                    0, 0, 0, 0, 0,
+                                    0, 0, 0, 0, 0,
+                                    0, 0, 0, 0, 0,
+                                    1.794, 3.522, 0.684, 0, -90,
+                                  ]),
+                                  child: Image.asset(
+                                    'assets/ucelli.gif',
+                                    fit: BoxFit.contain,
+                                    alignment: Alignment.bottomCenter,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            flex: 3,
+                            child: ClipRect(
+                              child: Transform.scale(
+                                scale: 1.3,
+                                // Rende trasparente lo sfondo nero della GIF preservando i colori dell'ulivo.
+                                child: ColorFiltered(
+                                  colorFilter: const ColorFilter.matrix([
+                                    1, 0, 0, 0, 0,
+                                    0, 1, 0, 0, 0,
+                                    0, 0, 1, 0, 0,
+                                    1.794, 3.522, 0.684, 0, -90,
+                                  ]),
+                                  child: Image.asset(
+                                    'assets/ulivo.gif',
+                                    fit: BoxFit.contain,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
