@@ -353,14 +353,21 @@ class _InvitoHomePageState extends State<InvitoHomePage>
                               ),
                             ),
                             const SizedBox(height: 16),
-                            Text(
-                              'Lorenzo e Angela',
-                              style: GoogleFonts.alexBrush(
-                                fontSize: 64,
-                                color: Colors.white,
-                                height: 1.1,
+                            // Ritaglia i margini trasparenti del canvas (1728x2304) attorno al logo centrato.
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 280),
+                              child: ClipRect(
+                                child: Align(
+                                  alignment: Alignment.center,
+                                  widthFactor: 0.78,
+                                  heightFactor: 0.39,
+                                  child: Image.asset(
+                                    'assets/logo.png',
+                                    fit: BoxFit.contain,
+                                    semanticLabel: 'Lorenzo e Angela',
+                                  ),
+                                ),
                               ),
-                              textAlign: TextAlign.center,
                             ),
                             const SizedBox(height: 16),
                             Container(
