@@ -371,7 +371,7 @@ class _InvitoHomePageState extends State<InvitoHomePage>
                             ),
                             const SizedBox(height: 16),
                             Container(
-                              width: 60,
+                              width: 280,
                               height: 1.5,
                               color: InvitoApp.oroChampagne,
                             ),
