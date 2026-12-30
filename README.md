@@ -1,18 +1,36 @@
-# promessa
+# Promessa di Matrimonio — Lorenzo e Angela
 
-A new Flutter project.
+Invito digitale realizzato in **Flutter Web** per la promessa di matrimonio di Lorenzo e Angela.
 
-## Getting Started
+## Apri l'invito
 
-This project is a starting point for a Flutter application.
+**[https://revolt234.github.io/promessaLA/](https://revolt234.github.io/promessaLA/)**
 
-A few resources to get you started if this is your first Flutter project:
+## Dettagli evento
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- **Data:** 2 giugno 2027 (orario in fase di definizione)
+- **Luogo:** Tenuta Porta Ventura, Roccadaspide (SA)
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
-# promessaLA
+## Funzionalità
+
+- Apertura animata della busta con video introduttivo
+- Conto alla rovescia in tempo reale
+- Indicazioni stradali tramite Google Maps
+- Salvataggio data su Google Calendar e Apple / iOS (`.ics`)
+- Conferma presenza (RSVP) via WhatsApp o chiamata
+
+## Sviluppo locale
+
+```bash
+flutter pub get
+flutter run -d chrome
+```
+
+Per verificare il codice e generare la build web per GitHub Pages:
+
+```bash
+flutter analyze
+flutter build web --release --base-href "/promessaLA/"
+```
+
+Il deploy su GitHub Pages avviene automaticamente a ogni push sul branch `main` tramite [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
