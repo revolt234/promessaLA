@@ -2,13 +2,14 @@ BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//Lorenzo e Angela//Promessa di Matrimonio//IT
 CALSCALE:GREGORIAN
+METHOD:PUBLISH
 BEGIN:VEVENT
 UID:promessa-lorenzo-angela-20270602@invito
 DTSTAMP:20261227T100000Z
 DTSTART;VALUE=DATE:20270602
 DTEND;VALUE=DATE:20270603
 SUMMARY:Promessa di Matrimonio - Lorenzo e Angela
-LOCATION:Tenuta Porta Ventura, Roccadaspide (SA)
+LOCATION:Tenuta Porta Ventura\, Roccadaspide (SA)
 DESCRIPTION:Promessa di Matrimonio di Lorenzo e Angela. Orario in fase di definizione. Info: 389 482 2431 / 338 852 9671
 END:VEVENT
 END:VCALENDAR

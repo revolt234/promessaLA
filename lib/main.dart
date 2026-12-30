@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
+import 'package:web/web.dart' as web;
 
 void main() {
   runApp(const InvitoApp());
@@ -116,6 +117,14 @@ class _InvitoHomePageState extends State<InvitoHomePage>
   Future<void> _apriLink(String url) async {
     final uri = Uri.parse(url);
     await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  Future<void> _apriCalendarioApple() async {
+    // Risolve l'URL rispetto al <base href> reale (funziona anche in sottopercorso come /promessaLA/)
+    final icsUri = Uri.parse(
+      web.document.baseURI,
+    ).resolve('promessa-lorenzo-angela.ics');
+    await launchUrl(icsUri, webOnlyWindowName: '_self');
   }
 
 
@@ -556,7 +565,7 @@ class _InvitoHomePageState extends State<InvitoHomePage>
                               ),
                             ),
                             OutlinedButton.icon(
-                              onPressed: () => _apriLink('${Uri.base.origin}/promessa-lorenzo-angela.ics'),
+                              onPressed: _apriCalendarioApple,
                               icon: const Icon(Icons.apple, size: 18),
                               label: const Text('Apple / iOS (.ics)'),
                               style: OutlinedButton.styleFrom(

@@ -10,12 +10,13 @@ Package name: `promessa` | Dart SDK: `^3.13.7` | UI language: Italian.
 - `flutter build web` — production web build (pass `--base-href` if hosted under a subpath)
 
 ## Project Map
-- `lib/main.dart` (614 lines) — entire application (`InvitoApp`, `InvitoHomePage`, `_InvitoHomePageState`).
+- `lib/main.dart` (1084 lines) — entire application (`InvitoApp`, `InvitoHomePage`, `_InvitoHomePageState`).
 - `assets/busta.mp4` — intro envelope video played before fading into the invitation.
 - `assets/ulivo.gif` — animated olive tree GIF (`1280×720`, 30 frames, visible tree `X=332..944`, `Y=20..700`, black background keyed out via `ColorFilter.matrix`) used as the content section background.
-- `web/promessa-lorenzo-angela.ics` — downloadable iCalendar file for Apple/iOS.
+- `web/promessa-lorenzo-angela.ics` — downloadable iCalendar file for Apple/iOS (kept in CRLF via `.gitattributes` per RFC 5545).
 - `web/index.html`, `web/manifest.json` — web shell & PWA manifest (currently default `promessa` / `#0175C2` placeholders).
-- `pubspec.yaml` — deps: `google_fonts`, `video_player`, `url_launcher`, `cupertino_icons`, `web` (currently unused in `lib/main.dart`).
+- `.github/workflows/deploy.yml` — GitHub Pages deploy running `flutter build web --release --base-href "/promessaLA/"` and uploading `build/web`.
+- `pubspec.yaml` — deps: `google_fonts`, `video_player`, `url_launcher`, `cupertino_icons`, `web` (used for `web.document.baseURI`).
 - No `test/`, `android/`, or `ios/` directories exist yet.
 
 ## Architecture (`lib/main.dart`)
@@ -42,6 +43,6 @@ When changing date, time, venue, or phone, update **all** occurrences:
 
 ## Conventions & Gotchas
 - Keep UI copy, code comments, and custom method names consistent with the existing Italian style.
-- **Subpath deploy gotcha**: the `.ics` button uses `'${Uri.base.origin}/promessa-lorenzo-angela.ics'`, which ignores `<base href>` if served from a subpath.
+- **Subpath deploy**: the `.ics` button (`_apriCalendarioApple`) resolves `promessa-lorenzo-angela.ics` via `web.document.baseURI` so it honors `<base href="/promessaLA/">` on GitHub Pages and opens with `webOnlyWindowName: '_self'` for iOS Safari/Calendar.
 - **No unnecessary bloat**: prefer minimal, targeted edits in `lib/main.dart`; do not add packages or split files unless asked.
 - Verify changes with `flutter analyze` and avoid leaving unused imports/vars.
