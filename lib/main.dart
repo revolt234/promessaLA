@@ -50,6 +50,7 @@ class _InvitoHomePageState extends State<InvitoHomePage>
   // Gestione Video Busta
   late VideoPlayerController _videoController;
   bool _videoReady = false;
+  bool _videoError = false;
   bool _videoStarted = false;
   bool _showInvitation = false;
 
@@ -78,10 +79,16 @@ class _InvitoHomePageState extends State<InvitoHomePage>
 
   Future<void> _initVideo() async {
     _videoController = VideoPlayerController.asset('assets/busta.mp4');
-    await _videoController.initialize();
-    _videoController.addListener(_onVideoProgress);
-    if (mounted) {
-      setState(() => _videoReady = true);
+    try {
+      await _videoController.initialize();
+      _videoController.addListener(_onVideoProgress);
+      if (mounted) {
+        setState(() => _videoReady = true);
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _videoError = true);
+      }
     }
   }
 
@@ -97,7 +104,10 @@ class _InvitoHomePageState extends State<InvitoHomePage>
 
   void _apriInvito() {
     if (!_videoReady) {
-      setState(() => _showInvitation = true);
+      // Consente di accedere all'invito solo se il caricamento del video è fallito.
+      if (_videoError) {
+        setState(() => _showInvitation = true);
+      }
       return;
     }
     setState(() => _videoStarted = true);
@@ -191,10 +201,14 @@ class _InvitoHomePageState extends State<InvitoHomePage>
               children: [
                 const SizedBox(height: 24),
                 ElevatedButton(
-                  onPressed: _apriInvito,
+                  onPressed: (_videoReady || _videoError) ? _apriInvito : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: InvitoApp.oroChampagne,
                     foregroundColor: InvitoApp.verdeBosco,
+                    disabledBackgroundColor:
+                        InvitoApp.oroChampagne.withValues(alpha: 0.65),
+                    disabledForegroundColor:
+                        InvitoApp.verdeBosco.withValues(alpha: 0.85),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 36,
                       vertical: 16,
@@ -204,13 +218,37 @@ class _InvitoHomePageState extends State<InvitoHomePage>
                     ),
                     elevation: 6,
                   ),
-                  child: const Text(
-                    'APRI L\'INVITO',
-                    style: TextStyle(
-                      letterSpacing: 2.0,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  child: (_videoReady || _videoError)
+                      ? const Text(
+                          'APRI L\'INVITO',
+                          style: TextStyle(
+                            letterSpacing: 2.0,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        )
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: InvitoApp.verdeBosco.withValues(
+                                  alpha: 0.85,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            const Text(
+                              'CARICAMENTO...',
+                              style: TextStyle(
+                                letterSpacing: 2.0,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
                 ),
               ],
             ),
