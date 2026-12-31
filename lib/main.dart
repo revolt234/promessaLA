@@ -561,7 +561,7 @@ class _InvitoHomePageState extends State<InvitoHomePage>
                         ),
                         const SizedBox(height: 4),
                         const Text(
-                          'Via Chiazzino, 20 84069, di Tempalta SA',
+                          'Via Chiazzino, 20 84069, di Tempalta',
                           style: TextStyle(
                             color: InvitoApp.verdeSalvia,
                             fontSize: 15,
