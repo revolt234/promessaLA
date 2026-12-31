@@ -510,7 +510,7 @@ class _InvitoHomePageState extends State<InvitoHomePage>
                             ),
                             SizedBox(width: 6),
                             Text(
-                              'Ore --:--',
+                              'Ore 11:00',
                               style: TextStyle(
                                 color: InvitoApp.verdeSalvia,
                                 fontSize: 15,
@@ -518,15 +518,6 @@ class _InvitoHomePageState extends State<InvitoHomePage>
                               ),
                             ),
                           ],
-                        ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          'Orario in fase di definizione',
-                          style: TextStyle(
-                            color: Colors.black54,
-                            fontStyle: FontStyle.italic,
-                            fontSize: 13,
-                          ),
                         ),
                         const SizedBox(height: 24),
                         OutlinedButton.icon(
@@ -596,7 +587,7 @@ class _InvitoHomePageState extends State<InvitoHomePage>
                             ),
                             SizedBox(width: 6),
                             Text(
-                              'Ore --:--',
+                              'Ore 13:00',
                               style: TextStyle(
                                 color: InvitoApp.verdeSalvia,
                                 fontSize: 15,
@@ -604,15 +595,6 @@ class _InvitoHomePageState extends State<InvitoHomePage>
                               ),
                             ),
                           ],
-                        ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          'Orario in fase di definizione',
-                          style: TextStyle(
-                            color: Colors.black54,
-                            fontStyle: FontStyle.italic,
-                            fontSize: 13,
-                          ),
                         ),
                         const SizedBox(height: 24),
                         OutlinedButton.icon(
