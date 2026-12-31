@@ -545,7 +545,7 @@ class _InvitoHomePageState extends State<InvitoHomePage>
                     child: Column(
                       children: [
                         const Icon(
-                          Icons.location_on_outlined,
+                          Icons.restaurant_outlined,
                           color: InvitoApp.oroChampagne,
                           size: 32,
                         ),
