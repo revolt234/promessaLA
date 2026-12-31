@@ -471,7 +471,85 @@ class _InvitoHomePageState extends State<InvitoHomePage>
                   ),
                   const SizedBox(height: 44),
 
-                  // Card Dettagli
+                  // Card Comune (Promessa)
+                  _buildCard(
+                    child: Column(
+                      children: [
+                        const Icon(
+                          Icons.location_city_outlined,
+                          color: InvitoApp.oroChampagne,
+                          size: 32,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Comune di Felitto',
+                          style: GoogleFonts.cormorantGaramond(
+                            fontSize: 30,
+                            fontWeight: FontWeight.w600,
+                            color: InvitoApp.verdeBosco,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Piazza Mercato, 1, 84055 Felitto SA',
+                          style: TextStyle(
+                            color: InvitoApp.verdeSalvia,
+                            fontSize: 15,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 14),
+                        const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.access_time_outlined,
+                              color: InvitoApp.oroChampagne,
+                              size: 18,
+                            ),
+                            SizedBox(width: 6),
+                            Text(
+                              'Ore --:--',
+                              style: TextStyle(
+                                color: InvitoApp.verdeSalvia,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Orario in fase di definizione',
+                          style: TextStyle(
+                            color: Colors.black54,
+                            fontStyle: FontStyle.italic,
+                            fontSize: 13,
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        OutlinedButton.icon(
+                          onPressed: () => _apriLink(
+                            'https://www.google.com/maps/search/?api=1&query=Comune+di+Felitto+Piazza+Mercato+1+84055+Felitto+SA',
+                          ),
+                          icon: const Icon(Icons.map_outlined, size: 18),
+                          label: const Text('APRI SU GOOGLE MAPS'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: InvitoApp.verdeBosco,
+                            side: const BorderSide(color: InvitoApp.verdeBosco),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 24,
+                              vertical: 14,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Card Ristorante
                   _buildCard(
                     child: Column(
                       children: [
@@ -492,18 +570,48 @@ class _InvitoHomePageState extends State<InvitoHomePage>
                         ),
                         const SizedBox(height: 4),
                         const Text(
-                          'Roccadaspide (SA)',
+                          'Via Chiazzino, 20 84069, di Tempalta SA',
                           style: TextStyle(
                             color: InvitoApp.verdeSalvia,
                             fontSize: 15,
                           ),
+                          textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 4),
                         const Text(
-                          'Orario di inizio in fase di definizione',
+                          'Roccadaspide (SA)',
+                          style: TextStyle(
+                            color: InvitoApp.verdeSalvia,
+                            fontSize: 14,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.access_time_outlined,
+                              color: InvitoApp.oroChampagne,
+                              size: 18,
+                            ),
+                            SizedBox(width: 6),
+                            Text(
+                              'Ore --:--',
+                              style: TextStyle(
+                                color: InvitoApp.verdeSalvia,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Orario in fase di definizione',
                           style: TextStyle(
                             color: Colors.black54,
                             fontStyle: FontStyle.italic,
+                            fontSize: 13,
                           ),
                         ),
                         const SizedBox(height: 24),
@@ -520,38 +628,6 @@ class _InvitoHomePageState extends State<InvitoHomePage>
                               horizontal: 24,
                               vertical: 14,
                             ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-
-                  // Card Orario
-                  _buildCard(
-                    child: Column(
-                      children: [
-                        const Icon(
-                          Icons.access_time_outlined,
-                          color: InvitoApp.oroChampagne,
-                          size: 30,
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          'Orario',
-                          style: GoogleFonts.cormorantGaramond(
-                            fontSize: 26,
-                            fontWeight: FontWeight.w600,
-                            color: InvitoApp.verdeBosco,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'Ore --:--',
-                          style: TextStyle(
-                            color: InvitoApp.verdeSalvia,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],
@@ -674,7 +750,13 @@ class _InvitoHomePageState extends State<InvitoHomePage>
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 28),
-            color: InvitoApp.verdeBosco,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [InvitoApp.verdeBosco, InvitoApp.verdeSalvia],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
+            ),
             child: Column(
               children: [
                 Text(
